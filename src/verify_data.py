@@ -33,6 +33,26 @@ COUNTRY_NAME_TRANSLATION = {
     "Kyrgyzstan": "Kyrgyz Republic",
 }
 
+RANKING_NAME_TRANSLATION = {
+    "China PR": "China",
+    "Chinese Taipei": "Taiwan",
+    "FYR Macedonia": "North Macedonia",
+    "Korea DPR": "North Korea",
+    "Swaziland": "Eswatini",
+    "Cape Verde Islands": "Cape Verde",
+    "St Kitts and Nevis": "St. Kitts and Nevis",
+    "St Lucia": "Saint Lucia",
+    "St Vincent and the Grenadines": "St. Vincent and the Grenadines",
+    "Brunei Darussalam": "Brunei",
+    "São Tomé e Príncipe": "São Tomé and Príncipe",
+    "US Virgin Islands": "United States Virgin Islands",
+    "Zaire": "Congo DR",
+    "Yugoslavia": "Serbia",
+    "Serbia and Montenegro": "Serbia",
+    "Netherlands Antilles": "Curaçao",
+    "RCS": "Czechoslovakia",
+}
+
 
 def verify_and_clean_data(results_path, ranking_path):
     missing_files = []
@@ -163,6 +183,10 @@ def verify_and_clean_data(results_path, ranking_path):
         name_stripped = name.strip()
         return COUNTRY_NAME_TRANSLATION.get(name_stripped, name_stripped)
 
+    def standardize_ranking_name(name):
+        standardized = standardize_team_name(name)
+        return RANKING_NAME_TRANSLATION.get(standardized, standardized)
+
     logging.info("Applying team/country name standardization...")
     if "home_team" in df_results.columns:
         df_results["home_team"] = df_results["home_team"].apply(standardize_team_name)
@@ -170,7 +194,7 @@ def verify_and_clean_data(results_path, ranking_path):
         df_results["away_team"] = df_results["away_team"].apply(standardize_team_name)
     if "country_full" in df_rankings.columns:
         df_rankings["country_full"] = df_rankings["country_full"].apply(
-            standardize_team_name
+            standardize_ranking_name
         )
     home_teams_new = (
         set(df_results["home_team"].dropna().unique())

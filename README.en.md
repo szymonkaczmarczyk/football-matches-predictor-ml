@@ -12,7 +12,7 @@ There are two models under the hood: a calibrated Gradient Boosting classifier f
 Poisson regressions for home and away goals. The backend is FastAPI, the frontend is plain HTML, CSS and
 JavaScript with no framework.
 
-![Prediction for Poland vs Germany with a 1:2 score and a probability bar](docs/screenshots/predykcja.png)
+![Prediction for Poland vs Germany: both flags, a 1:1 score and expected goals below it](docs/screenshots/predykcja.png)
 
 ## Who it is for
 
@@ -21,7 +21,7 @@ JavaScript with no framework.
 - **People learning machine learning** - a complete example from raw CSV through feature engineering and a
   chronological split to a model served by an API.
 
-What it is **not**: a betting tool. About 59% accuracy on 2025 matches is a good result for football, but
+What it is **not**: a betting tool. About 61% accuracy on 2025 matches is a good result for football, but
 football stays very random.
 
 ## How it works
@@ -39,7 +39,7 @@ data_prep.py     attaches the FIFA ranking, computes form and head-to-head recor
 train.py         trains on matches before 2025, tests on matches from 2025-2026
    │
    ▼
-main.py          FastAPI: /api/teams, /api/predict and the web page
+main.py          FastAPI: /api/overview, /api/predict and the web page
 ```
 
 **Match features** (9 per match):
@@ -47,7 +47,7 @@ main.py          FastAPI: /api/teams, /api/predict and the web page
 | Feature | What it measures |
 |---|---|
 | weighted form of both teams | points from the last 100 matches, recent matches weigh more (exponential decay) |
-| FIFA rank of both teams and the difference | ranking position as of the day before the match |
+| FIFA rank of both teams and the difference | latest ranking position before the match day (the ranking data ends on May 17, 2018, later matches keep that position, unranked teams get 150) |
 | head-to-head record | home win rate and average goal difference in matches between these two teams |
 | goals in the last 5 matches | average goals scored by each team |
 
@@ -62,21 +62,31 @@ Tested on 1,408 matches since January 1, 2025, trained on 46,783 earlier matches
 
 | Model | Metric | Result |
 |---|---|---|
-| Gradient Boosting (1X2) | accuracy | 59.2% |
-| Gradient Boosting (1X2) | log-loss | 0.902 |
-| Poisson - home goals | MAE | 1.12 |
-| Poisson - away goals | MAE | 0.92 |
+| Gradient Boosting (1X2) | accuracy | 61.5% |
+| Gradient Boosting (1X2) | log-loss | 0.868 |
+| Poisson - home goals | MAE | 1.10 |
+| Poisson - away goals | MAE | 0.89 |
 
-The most important features according to the model: average head-to-head goal difference and the weighted
-form of both teams.
+The most important features according to the model: average head-to-head goal difference, the FIFA rank
+difference and the weighted form of both teams.
 
 ## Screenshots
 
-| Neutral ground | Phone |
-|---|---|
-| ![France vs Netherlands on neutral ground, teams labeled A and B](docs/screenshots/neutralny-teren.png) | ![Phone view with Poland vs Netherlands](docs/screenshots/telefon.png) |
+![Odds of 21%, 38% and 41% on a bar and a comparison of form, FIFA rank, goals and head-to-head record for Poland and Germany](docs/screenshots/szanse.png)
 
-The interface is in Polish.
+| Neutral ground, dark theme | Phone |
+|---|---|
+| ![France vs Netherlands on neutral ground in the dark theme, teams labeled A and B](docs/screenshots/neutralny-teren.png) | ![Phone view with Poland vs Netherlands and a 1:1 score](docs/screenshots/telefon.png) |
+
+The interface is in Polish. What it does:
+
+- team search in Polish and English, also without Polish diacritics
+- the prediction updates by itself when a team or the venue changes
+- a "where does this number come from" section compares form, FIFA rank, goals in the last 5 matches and
+  the head-to-head record
+- keyboard shortcuts: `/` picks a team, `S` swaps sides, `N` toggles neutral ground
+- light and dark theme, following the system setting
+- the URL keeps the matchup (`/?a=Poland&b=Germany&neutral=1`), so it can be shared
 
 ## Getting started
 
@@ -105,6 +115,7 @@ Requires Python 3.10 or newer.
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/teams` | List of teams in the historical data |
+| `GET` | `/api/overview` | Date of the latest match and ranking in the data, match count and teams with their latest match date |
 | `POST` | `/api/predict` | Match prediction |
 
 Example:
@@ -119,10 +130,20 @@ curl -X POST http://localhost:8000/api/predict \
 {
   "status": "success",
   "matchup": { "home_team": "Poland", "away_team": "Germany", "neutral": false },
-  "probabilities": { "team1": 23, "draw": 28, "team2": 49 },
-  "predicted_score": { "team1": 1, "team2": 2 }
+  "probabilities": { "team1": 21, "draw": 38, "team2": 41 },
+  "predicted_score": { "team1": 1, "team2": 1 },
+  "details": {
+    "team1": { "fifa_rank": 10, "weighted_form": 1.48, "recent_goals": 1.6 },
+    "team2": { "fifa_rank": 1, "weighted_form": 1.97, "recent_goals": 3.2 },
+    "h2h": { "matches": 22, "team1_wins": 2, "draws": 7, "team2_wins": 13 },
+    "expected_goals": { "team1": 1.07, "team2": 1.41 }
+  }
 }
 ```
+
+The `details` field shows what the prediction is based on: FIFA rank (`null` when the team is not ranked),
+weighted form (average points per match, at most 3), average goals in the last 5 matches, the head-to-head
+record and expected goals before rounding.
 
 Interactive FastAPI docs are available at `/docs`.
 
@@ -133,7 +154,7 @@ src/
   verify_data.py   data checks and cleaning
   data_prep.py     FIFA ranking, form, head-to-head record
   train.py         training and evaluation
-static/            frontend (HTML, CSS, JavaScript)
+static/            frontend (HTML, CSS, JavaScript, fonts, favicon)
 main.py            FastAPI server
 data/              CSV files (not in git)
 models/            trained .joblib models (not in git)
@@ -145,4 +166,5 @@ docs/screenshots/  README screenshots
 [MIT](LICENSE) © 2026 Szymon Kaczmarczyk
 
 The Kaggle datasets have their own licenses, check them on the dataset pages. Flags in the interface come from
-[flagcdn.com](https://flagcdn.com).
+[flagcdn.com](https://flagcdn.com). The Instrument Serif and DM Sans fonts are self-hosted in `static/fonts/`
+under the SIL Open Font License, with the license files next to the fonts.

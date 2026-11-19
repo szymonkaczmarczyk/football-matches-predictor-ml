@@ -33,15 +33,17 @@ def merge_fifa_rankings(df_matches, df_rankings):
     logging.info("Merging FIFA rankings (lookahead-free)...")
     df_m = df_matches.copy()
     df_m["date"] = pd.to_datetime(df_m["date"])
-    df_m = df_m.sort_values("date")
     df_m["original_index"] = df_m.index
+    df_m = df_m.sort_values("date", kind="stable")
     df_r = df_rankings.copy()
     rank_date_col = next(
         col for col in ["rank_date", "date", "ranking_date"] if col in df_r.columns
     )
     df_r["date"] = pd.to_datetime(df_r[rank_date_col])
     df_r = df_r.sort_values("date")
-    df_r = df_r[["date", "country_full", "rank"]]
+    df_r = df_r[["date", "country_full", "rank"]].drop_duplicates(
+        ["date", "country_full"]
+    )
     df_home = pd.merge_asof(
         df_m,
         df_r,
@@ -51,7 +53,7 @@ def merge_fifa_rankings(df_matches, df_rankings):
         direction="backward",
         allow_exact_matches=False,
     )
-    df_m["home_fifa_rank"] = df_home["rank"].fillna(150).astype(int)
+    df_m["home_fifa_rank"] = df_home["rank"].fillna(150).astype(int).to_numpy()
     df_away = pd.merge_asof(
         df_m,
         df_r,
@@ -61,7 +63,7 @@ def merge_fifa_rankings(df_matches, df_rankings):
         direction="backward",
         allow_exact_matches=False,
     )
-    df_m["away_fifa_rank"] = df_away["rank"].fillna(150).astype(int)
+    df_m["away_fifa_rank"] = df_away["rank"].fillna(150).astype(int).to_numpy()
     df_m = df_m.set_index("original_index").sort_index()
     df_m["rank_difference"] = df_m["home_fifa_rank"] - df_m["away_fifa_rank"]
     return df_m

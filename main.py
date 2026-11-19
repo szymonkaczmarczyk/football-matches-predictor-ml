@@ -38,12 +38,38 @@ df_processed = None
 
 unique_teams = []
 
+teams_overview = []
+
+ranked_teams = None
+
+ranking_until = None
+
+HISTORIC_TEAM_CUTOFF = pd.Timestamp("2010-01-01")
+
+
+def build_teams_overview():
+    rows = []
+    for team in unique_teams:
+        team_matches = df_processed[
+            (df_processed["home_team"] == team) | (df_processed["away_team"] == team)
+        ]
+        last_match_date = team_matches["date"].iloc[-1]
+        rows.append(
+            {
+                "name": team,
+                "last_match": last_match_date.strftime("%Y-%m-%d"),
+                "historic": bool(last_match_date < HISTORIC_TEAM_CUTOFF),
+            }
+        )
+    return rows
+
 
 @app.on_event("startup")
 def startup_event():
-    global scaler, outcome_classifier, home_goals_regressor, away_goals_regressor, df_processed, unique_teams
+    global scaler, outcome_classifier, home_goals_regressor, away_goals_regressor, df_processed, unique_teams, teams_overview, ranked_teams, ranking_until
     models_dir = "models"
     processed_data_path = "data/processed_data.csv"
+    ranking_path = "data/fifa_ranking_cleaned.csv"
     required_models = {
         "scaler": os.path.join(models_dir, "scaler.joblib"),
         "outcome_classifier": os.path.join(models_dir, "outcome_classifier.joblib"),
@@ -76,6 +102,11 @@ def startup_event():
         home_set = set(df_processed["home_team"].unique())
         away_set = set(df_processed["away_team"].unique())
         unique_teams = sorted(list(home_set.union(away_set)))
+        teams_overview = build_teams_overview()
+        if os.path.exists(ranking_path):
+            df_ranking = pd.read_csv(ranking_path, usecols=["country_full", "rank_date"])
+            ranked_teams = set(df_ranking["country_full"].unique())
+            ranking_until = str(df_ranking["rank_date"].max())
         logging.info(f"Loaded {len(unique_teams)} unique teams successfully.")
     except Exception as e:
         logging.error(f"Error during startup data/model loading: {e}")
@@ -100,6 +131,50 @@ def get_teams():
             detail="Server not fully initialized. Models or datasets are missing.",
         )
     return unique_teams
+
+
+@app.get("/api/overview")
+def get_overview():
+    if df_processed is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Server not fully initialized. Models or datasets are missing.",
+        )
+    return {
+        "data_until": df_processed["date"].iloc[-1].strftime("%Y-%m-%d"),
+        "matches": int(len(df_processed)),
+        "ranking_until": ranking_until,
+        "teams": teams_overview,
+    }
+
+
+def resolve_h2h_record(team_a: str, team_b: str):
+    h2h_matches = df_processed[
+        ((df_processed["home_team"] == team_a) & (df_processed["away_team"] == team_b))
+        | ((df_processed["home_team"] == team_b) & (df_processed["away_team"] == team_a))
+    ]
+    goals_a = h2h_matches["home_score"].where(
+        h2h_matches["home_team"] == team_a, h2h_matches["away_score"]
+    )
+    goals_b = h2h_matches["away_score"].where(
+        h2h_matches["home_team"] == team_a, h2h_matches["home_score"]
+    )
+    return {
+        "matches": int(len(h2h_matches)),
+        "team1_wins": int((goals_a > goals_b).sum()),
+        "draws": int((goals_a == goals_b).sum()),
+        "team2_wins": int((goals_a < goals_b).sum()),
+    }
+
+
+def describe_team(team_name: str):
+    form, rank, recent_goals = resolve_team_stats(team_name)
+    has_rank = ranked_teams is None or team_name in ranked_teams
+    return {
+        "fifa_rank": rank if has_rank else None,
+        "weighted_form": round(form, 2),
+        "recent_goals": round(recent_goals, 2),
+    }
 
 
 def resolve_team_stats(team_name: str):
@@ -247,6 +322,15 @@ def predict_match(payload: PredictionRequest):
             "team2": rounded_pct[2],
         },
         "predicted_score": {"team1": home_score_pred, "team2": away_score_pred},
+        "details": {
+            "team1": describe_team(team1),
+            "team2": describe_team(team2),
+            "h2h": resolve_h2h_record(team1, team2),
+            "expected_goals": {
+                "team1": round(float(max(0.0, home_score_val)), 2),
+                "team2": round(float(max(0.0, away_score_val)), 2),
+            },
+        },
     }
 
 

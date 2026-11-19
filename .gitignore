@@ -123,3 +123,8 @@ models/*.joblib
 
 # macOS
 .DS_Store
+
+# AI agents
+CLAUDE.md
+AGENTS.md
+.claude/
