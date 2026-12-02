@@ -11,7 +11,7 @@ na ponad 48 tysiącach meczów międzynarodowych od 1872 roku i na historii rank
 Pod spodem są własne rankingi Elo oraz siła ataku i obrony każdej drużyny liczone względem rywali, a na nich dwie
 regresje Poissona do liczby bramek gospodarza i gościa. Z rozkładu bramek wychodzą też szanse 1X2. Backend to FastAPI, frontend to czysty HTML, CSS i JavaScript bez frameworka.
 
-![Predykcja meczu Polska - Niemcy: flagi obu drużyn, wynik 1:1 i oczekiwane bramki pod spodem](docs/screenshots/predykcja.png)
+![Predykcja meczu Polska - Niemcy: flagi obu drużyn, wynik 1:2 i oczekiwane bramki 1,03 i 2,15 pod spodem](docs/screenshots/predykcja.png)
 
 ## Dla kogo
 
@@ -80,11 +80,11 @@ ograniczenie: przy ogromnej przewadze (powyżej ok. 4 oczekiwanych bramek) model
 
 ## Zrzuty ekranu
 
-![Szanse 21%, 38% i 41% na pasku oraz porównanie formy, rankingu FIFA, bramek i bilansu meczów Polski i Niemiec](docs/screenshots/szanse.png)
+![Szanse 16%, 22% i 62% na pasku oraz porównanie Elo, ataku, obrony, formy, rankingu FIFA i bilansu meczów Polski i Niemiec](docs/screenshots/szanse.png)
 
 | Teren neutralny, ciemny motyw | Telefon |
 |---|---|
-| ![Mecz Francja - Holandia na terenie neutralnym w ciemnym motywie, drużyny oznaczone jako A i B](docs/screenshots/neutralny-teren.png) | ![Widok na telefonie z meczem Polska - Holandia i wynikiem 1:1](docs/screenshots/telefon.png) |
+| ![Mecz Francja - Holandia na terenie neutralnym w ciemnym motywie, drużyny oznaczone jako A i B, wynik 2:1](docs/screenshots/neutralny-teren.png) | ![Widok na telefonie z meczem Polska - Holandia i wynikiem 1:2](docs/screenshots/telefon.png) |
 
 Co umie interfejs:
 

@@ -13,7 +13,7 @@ its opponents, feeding two Poisson regressions for home and away goals. The 1X2 
 distribution. The backend is FastAPI, the frontend is plain HTML, CSS and
 JavaScript with no framework.
 
-![Prediction for Poland vs Germany: both flags, a 1:1 score and expected goals below it](docs/screenshots/predykcja.png)
+![Prediction for Poland vs Germany: both flags, a 1:2 score and expected goals of 1.03 and 2.15 below it](docs/screenshots/predykcja.png)
 
 ## Who it is for
 
@@ -82,11 +82,11 @@ gap in strength (above about 4 expected goals) the model overestimates the numbe
 
 ## Screenshots
 
-![Odds of 21%, 38% and 41% on a bar and a comparison of form, FIFA rank, goals and head-to-head record for Poland and Germany](docs/screenshots/szanse.png)
+![Odds of 16%, 22% and 62% on a bar and a comparison of Elo, attack, defense, form, FIFA rank and head-to-head record for Poland and Germany](docs/screenshots/szanse.png)
 
 | Neutral ground, dark theme | Phone |
 |---|---|
-| ![France vs Netherlands on neutral ground in the dark theme, teams labeled A and B](docs/screenshots/neutralny-teren.png) | ![Phone view with Poland vs Netherlands and a 1:1 score](docs/screenshots/telefon.png) |
+| ![France vs Netherlands on neutral ground in the dark theme, teams labeled A and B, a 2:1 score](docs/screenshots/neutralny-teren.png) | ![Phone view with Poland vs Netherlands and a 1:2 score](docs/screenshots/telefon.png) |
 
 The interface is in Polish. What it does:
 
