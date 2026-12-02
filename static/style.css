@@ -313,21 +313,8 @@ main > section,
     flex: none;
     width: 30px;
     height: 30px;
-    transition: transform var(--duration) var(--ease-out);
-}
-
-.wordmark-ring {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 1.5;
-}
-
-.wordmark-dot-team1 {
-    fill: var(--team1);
-}
-
-.wordmark-dot-team2 {
-    fill: var(--team2);
+    background-color: var(--ink);
+    mask: url("/logo.png?v=2") center / contain no-repeat;
 }
 
 .wordmark-name {
@@ -338,9 +325,6 @@ main > section,
     letter-spacing: -0.01em;
 }
 
-.wordmark:hover .wordmark-mark {
-    transform: rotate(90deg);
-}
 
 .header-meta {
     margin-left: auto;
@@ -426,7 +410,7 @@ h2 {
 
 h1 {
     font-size: var(--text-h1);
-    max-width: 16ch;
+    max-width: max(55%, 16ch);
 }
 
 h2 {
@@ -435,7 +419,7 @@ h2 {
 
 .matchup {
     padding-top: var(--space-8);
-    padding-bottom: var(--space-8);
+    padding-bottom: var(--space-6);
     overflow: hidden;
 }
 
@@ -504,7 +488,6 @@ h2 {
     margin: calc(var(--space-3) * -1);
     border-radius: var(--radius-lg);
     text-align: left;
-    transition: background-color var(--duration-fast) ease;
 }
 
 .team-trigger .flag {
@@ -526,10 +509,6 @@ h2 {
         "chevron name";
     justify-items: end;
     text-align: right;
-}
-
-.team-trigger:hover:not(:disabled) {
-    background: var(--paper-sunken);
 }
 
 .team-trigger:focus-visible {
@@ -566,11 +545,25 @@ h2 {
 
 .chevron {
     color: var(--ink-muted);
-    transition: transform var(--duration-fast) ease;
+    transition: transform var(--duration) var(--ease-out);
 }
 
-.team-trigger:hover .chevron {
-    transform: translateY(2px);
+.team-trigger[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+}
+
+.team-trigger .team-name {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color var(--duration-fast) ease;
+}
+
+@media (hover: hover) {
+    .team-trigger:hover:not(:disabled) .team-name {
+        text-decoration-color: currentColor;
+    }
 }
 
 .team-subline {
@@ -581,15 +574,30 @@ h2 {
 
 .scoreline {
     display: grid;
+    grid-template-rows: 1fr auto 1fr;
     justify-items: center;
+    min-height: var(--pitch-circle);
     text-align: center;
     padding-inline: var(--space-5);
+}
+
+.scoreline::before {
+    content: "";
+    grid-row: 1 / -1;
+    grid-column: 1;
+    align-self: center;
+    z-index: -1;
+    width: var(--pitch-circle);
+    aspect-ratio: 1;
+    border: var(--pitch-stroke) solid var(--pitch-line);
+    border-radius: 50%;
+    pointer-events: none;
 }
 
 .pitch-halfway {
     position: absolute;
     top: calc(-1 * var(--space-7));
-    bottom: calc(-1 * var(--space-6));
+    bottom: 0;
     left: 50%;
     z-index: -1;
     border-left: var(--pitch-stroke) solid var(--pitch-line);
@@ -599,39 +607,44 @@ h2 {
 }
 
 .score-digits {
-    position: relative;
-    display: flex;
+    grid-row: 2;
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     align-items: baseline;
-    gap: var(--space-4);
+    width: var(--pitch-circle);
     font-family: var(--font-display);
     font-size: var(--text-score);
     line-height: 0.9;
-    letter-spacing: -0.04em;
+    transform: translateY(0.03em);
     transition: opacity var(--duration-fast) ease, filter var(--duration-fast) ease;
 }
 
-.score-digits::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: -1;
-    width: var(--pitch-circle);
-    aspect-ratio: 1;
-    border: var(--pitch-stroke) solid var(--pitch-line);
-    border-radius: 50%;
-    transform: translate(-50%, -54%);
-    pointer-events: none;
-}
-
 .score-separator {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
     color: var(--line-strong);
-    transform: translateY(-0.06em);
+    transform: translateY(-0.13em);
 }
 
 .score-digit {
-    display: inline-block;
-    min-width: 0.6em;
+    grid-row: 1;
+    text-align: center;
+}
+
+#team1-score {
+    grid-column: 1;
+}
+
+#team2-score {
+    grid-column: 2;
+}
+
+.score-meta {
+    grid-row: 3;
+    grid-column: 1;
+    align-self: start;
 }
 
 .score-digit.is-changing {
@@ -673,7 +686,7 @@ body.is-predicting .odds-value {
     align-items: center;
     justify-content: center;
     gap: var(--space-4) var(--space-6);
-    margin-top: var(--space-7);
+    margin-top: var(--space-6);
 }
 
 .segmented {
@@ -1352,6 +1365,11 @@ body.has-picker {
         --gutter: 2rem;
     }
 
+    .score-caption {
+        font-size: 0.625rem;
+        letter-spacing: 0.06em;
+    }
+
     .method-item,
     .method-item-wide {
         grid-column: span 6;
@@ -1369,10 +1387,11 @@ body.has-picker {
         --text-h3: 1.75rem;
         --text-h4: 1.125rem;
         --text-lg: 1rem;
-        --text-score: 4.5rem;
+        --text-score: 5rem;
         --text-odds: 2.25rem;
         --text-team: 1.75rem;
         --gutter: 1rem;
+        --pitch-circle: min(calc(var(--text-score) * 3.75), calc(100vw - 2 * var(--gutter)));
         --space-9: 4rem;
     }
 
@@ -1407,7 +1426,7 @@ body.has-picker {
 
     .scoreline {
         grid-area: score;
-        padding-top: var(--space-5);
+        padding-inline: 0;
     }
 
     .pitch-halfway {
@@ -1485,7 +1504,6 @@ body.has-picker {
 }
 
 @media (hover: none) {
-    .team-trigger:hover:not(:disabled),
     .text-button:hover,
     .icon-button:hover {
         background: none;

@@ -59,6 +59,7 @@ const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNa
 const decimalFormat = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const oneDecimalFormat = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const integerFormat = new Intl.NumberFormat('pl-PL');
+const ELO_SCALE = 400;
 const longDateFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
 const nameCollator = new Intl.Collator('pl');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -476,9 +477,35 @@ function renderFactors(details, name1, name2) {
     if (!details) return;
     const { team1, team2, h2h } = details;
     const formShare = shareOf(team1.weighted_form, team2.weighted_form);
-    const goalsShare = shareOf(team1.recent_goals, team2.recent_goals);
+    const eloShare = 100 / (1 + 10 ** ((team2.elo - team1.elo) / ELO_SCALE));
+    const attackShare = shareOf(team1.attack_goals, team2.attack_goals);
+    const defenseShare = shareOf(team2.defense_goals, team1.defense_goals);
 
     const rows = [
+        buildFactorRow({
+            title: 'Ranking Elo',
+            note: 'Liczony po każdym meczu od 1872 roku. Rośnie za wygrane z mocnymi rywalami, pasek to szansa na wygraną z samego Elo.',
+            value1: integerFormat.format(team1.elo),
+            value2: integerFormat.format(team2.elo),
+            leader: leaderOf(team1.elo, team2.elo),
+            parts: [{ outcome: 'team1', share: eloShare }, { outcome: 'team2', share: 100 - eloShare }]
+        }),
+        buildFactorRow({
+            title: 'Atak',
+            note: 'Ile bramek drużyna strzeliłaby przeciętnemu rywalowi. Gol z mocnym rywalem liczy się bardziej niż ze słabym.',
+            value1: oneDecimalFormat.format(team1.attack_goals),
+            value2: oneDecimalFormat.format(team2.attack_goals),
+            leader: leaderOf(team1.attack_goals, team2.attack_goals),
+            parts: [{ outcome: 'team1', share: attackShare }, { outcome: 'team2', share: 100 - attackShare }]
+        }),
+        buildFactorRow({
+            title: 'Obrona',
+            note: 'Ile bramek drużyna straciłaby z przeciętnym rywalem. Mniej znaczy lepiej.',
+            value1: oneDecimalFormat.format(team1.defense_goals),
+            value2: oneDecimalFormat.format(team2.defense_goals),
+            leader: leaderOf(team2.defense_goals, team1.defense_goals),
+            parts: [{ outcome: 'team1', share: defenseShare }, { outcome: 'team2', share: 100 - defenseShare }]
+        }),
         buildFactorRow({
             title: 'Forma',
             note: 'Średnio punktów na mecz, nowsze mecze ważą więcej. Maksimum to 3.',
@@ -487,15 +514,7 @@ function renderFactors(details, name1, name2) {
             leader: leaderOf(team1.weighted_form, team2.weighted_form),
             parts: [{ outcome: 'team1', share: formShare }, { outcome: 'team2', share: 100 - formShare }]
         }),
-        buildRankRow(team1, team2, name1, name2),
-        buildFactorRow({
-            title: 'Bramki w ostatnich 5 meczach',
-            note: 'Średnio strzelonych bramek na mecz.',
-            value1: oneDecimalFormat.format(team1.recent_goals),
-            value2: oneDecimalFormat.format(team2.recent_goals),
-            leader: leaderOf(team1.recent_goals, team2.recent_goals),
-            parts: [{ outcome: 'team1', share: goalsShare }, { outcome: 'team2', share: 100 - goalsShare }]
-        })
+        buildRankRow(team1, team2, name1, name2)
     ];
 
     if (h2h.matches > 0) {

@@ -8,12 +8,11 @@
     <meta name="description" content="Model uczenia maszynowego przewiduje wynik meczu reprezentacji: szanse na zwycięstwo, remis i najbardziej prawdopodobny wynik. Uczony na ponad 48 tysiącach meczów od 1872 roku.">
     <meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#131A16" media="(prefers-color-scheme: dark)">
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/style.css?v=5">
     <script>
         try {
             const savedTheme = localStorage.getItem('theme');
@@ -27,11 +26,7 @@
 
     <header class="site-header">
         <a class="wordmark" href="/" aria-label="Football Match Predictor, strona główna">
-            <svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true">
-                <circle class="wordmark-ring" cx="16" cy="16" r="14.25" />
-                <circle class="wordmark-dot-team1" cx="16" cy="11.25" r="2.75" />
-                <circle class="wordmark-dot-team2" cx="16" cy="20.75" r="2.75" />
-            </svg>
+            <span class="wordmark-mark" aria-hidden="true"></span>
             <span class="wordmark-name">Football Match Predictor</span>
         </a>
         <p class="header-meta" id="header-meta" aria-live="polite">
@@ -52,7 +47,7 @@
         <section class="matchup" id="matchup" aria-labelledby="matchup-title">
             <div class="section-label">
                 <span class="section-number">01</span>
-                <h1 id="matchup-title">Kto wygra, ile bramek i jak bardzo jesteśmy tego pewni</h1>
+                <h1 id="matchup-title">Typujemy wynik na podstawie ponad 48 tysięcy meczów</h1>
             </div>
 
             <div class="board">
@@ -74,8 +69,10 @@
                         <span class="score-separator">:</span>
                         <span class="score-digit" id="team2-score">-</span>
                     </div>
-                    <p class="score-caption">najbardziej prawdopodobny wynik</p>
-                    <p class="score-expected" id="expected-goals"></p>
+                    <div class="score-meta">
+                        <p class="score-caption">najbardziej prawdopodobny wynik</p>
+                        <p class="score-expected" id="expected-goals"></p>
+                    </div>
                 </div>
 
                 <div class="team-slot" data-side="team2">
@@ -145,7 +142,7 @@
                 <span class="section-number">03</span>
                 <h2 id="factors-title">Skąd ta liczba</h2>
             </div>
-            <p class="section-lead">Model widzi dziewięć liczb o każdym meczu. Najwięcej ważą bilans meczów między sobą, różnica w rankingu FIFA i forma. Pasek pokazuje, która drużyna ma przewagę w danej kategorii.</p>
+            <p class="section-lead">Model liczy bramki z siły ataku jednej drużyny i obrony drugiej, więc ten sam atak da inny wynik z Grecją, a inny z Hiszpanią. Do tego Elo, forma, ranking FIFA i mecze między sobą. Pasek pokazuje, kto ma przewagę w danej kategorii.</p>
 
             <div class="factor-legend" aria-hidden="true">
                 <span class="legend-item" data-outcome="team1"><span class="swatch"></span><span id="legend-team1">Gospodarz</span></span>
@@ -166,16 +163,16 @@
             </div>
             <div class="method-grid">
                 <article class="method-item method-item-wide">
-                    <p class="method-figure" id="method-matches">48 191</p>
+                    <p class="method-figure" id="method-matches">48 775</p>
                     <p>meczów reprezentacji od 1872 roku z historią rankingu FIFA. Cechy liczone są tylko z meczów rozegranych wcześniej, więc model nie widzi przyszłości.</p>
                 </article>
                 <article class="method-item">
-                    <p class="method-figure">61,5%</p>
-                    <p>trafności wyniku 1X2 na 1 408 meczach od 1 stycznia 2025, których model nie widział przy treningu.</p>
+                    <p class="method-figure">62,8%</p>
+                    <p>trafności wyniku 1X2 na 1 971 meczach od 1 stycznia 2025, których model nie widział przy treningu.</p>
                 </article>
                 <article class="method-item">
-                    <p class="method-figure">2 modele</p>
-                    <p>Kalibrowany Gradient Boosting do zwycięstwa, remisu lub porażki i dwie regresje Poissona do liczby bramek.</p>
+                    <p class="method-figure">13,1%</p>
+                    <p>dokładnych wyników na tych samych meczach. Dwie regresje Poissona liczą bramki, a z nich wychodzą szanse na wygraną, remis i porażkę.</p>
                 </article>
                 <article class="method-item method-item-note">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></svg>
@@ -186,7 +183,7 @@
     </main>
 
     <footer class="site-footer">
-        <p>Dane: wyniki meczów międzynarodowych i ranking FIFA z Kaggle. Flagi: flagcdn.com.</p>
+        <p>Dane: wyniki meczów międzynarodowych z martj42/international_results, ranking FIFA z fifa.com. Flagi: flagcdn.com.</p>
         <p>Kod na licencji MIT. API: <a href="/docs">dokumentacja FastAPI</a>.</p>
     </footer>
 
@@ -210,7 +207,7 @@
         </div>
     </div>
 
-    <script src="/app.js"></script>
+    <script src="/app.js?v=3"></script>
 </body>
 
 </html>

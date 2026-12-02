@@ -128,3 +128,6 @@ models/*.joblib
 CLAUDE.md
 AGENTS.md
 .claude/
+
+data/*.json
+models/*.json

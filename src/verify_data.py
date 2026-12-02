@@ -51,6 +51,14 @@ RANKING_NAME_TRANSLATION = {
     "Serbia and Montenegro": "Serbia",
     "Netherlands Antilles": "Curaçao",
     "RCS": "Czechoslovakia",
+    "DPR Korea": "North Korea",
+    "Hong Kong, China": "Hong Kong",
+    "Macau, China": "Macau",
+    "St. Lucia": "Saint Lucia",
+    "St. Vincent / Grenadines": "St. Vincent and the Grenadines",
+    "The Gambia": "Gambia",
+    "Aotearoa New Zealand": "New Zealand",
+    "Sao Tome e Principe": "São Tomé and Príncipe",
 }
 
 
@@ -65,7 +73,7 @@ def verify_and_clean_data(results_path, ranking_path):
         for file in missing_files:
             logging.error(f"  - File not found: {file}")
         logging.info(
-            "Please download the Kaggle datasets and place them in the 'data/' directory."
+            "Run src/update_data.py to download the datasets into the 'data/' directory."
         )
         logging.info(
             "Expected files:\n  - results.csv (Match history)\n  - fifa_ranking.csv (FIFA rankings)"
